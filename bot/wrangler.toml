@@ -1,0 +1,16 @@
+name = "kinlend-liquidator"
+main = "src/index.ts"
+compatibility_date = "2024-11-27"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+routes = [{ pattern = "bot.kinlend.org", custom_domain = true }]
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "ce6fcf241fca433489dd0b3a3133c5ac"
+
+[vars]
+LIQUIDATOR = "0xdc549157506173f62699A486E644b4bD36Ce43f6"

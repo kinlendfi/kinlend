@@ -1,0 +1,13 @@
+name = "kinlend-api"
+main = "src/index.ts"
+compatibility_date = "2024-11-27"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+routes = [{ pattern = "api.kinlend.org", custom_domain = true }]
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "5014f1510026473db4d419b994d8028d"
