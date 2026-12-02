@@ -11,6 +11,7 @@ const LOCAL: Record<string, string> = {
   MONTRA: '/tokens/montra.jpg',
   LiquidV: '/tokens/liquidv.png',
   UNSEEN: '/tokens/unseen.jpg',
+  BLOB: '/tokens/blob.png',
   UETH: '/tokens/ueth.png',
   EQNVDA: '/tokens/eqnvda.png',
   EQSPCX: '/tokens/eqspcx.png',

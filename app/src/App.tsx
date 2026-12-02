@@ -9,6 +9,7 @@ import { Docs } from './pages/Docs'
 import { Earn } from './pages/Earn'
 import { Swap } from './pages/Swap'
 import { Stake } from './pages/Stake'
+import { Blog, BlogPost } from './pages/Blog'
 import { Faq } from './pages/Faq'
 import { Home } from './pages/Home'
 import { Market } from './pages/Market'
@@ -44,6 +45,9 @@ export default function App() {
           <Route path="/season" element={<Season />} />
           <Route path="/risk" element={<Risk />} />
           <Route path="/docs" element={<Docs />} />
+          <Route path="/docs/:slug" element={<Docs />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/swap" element={<Swap />} />
           <Route path="/stake" element={<Stake />} />

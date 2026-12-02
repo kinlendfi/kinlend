@@ -16,6 +16,7 @@ const NAV = [
   ['/points', 'Points'],
   ['/stats', 'Stats'],
   ['/docs', 'Docs'],
+  ['/blog', 'Blog'],
   ['/faq', 'FAQ'],
 ] as const
 
@@ -32,7 +33,7 @@ export function Header() {
     <>
       <div className="banner">
         <span className="banner-dot" />
-        <span><b>Kinlend is live on Elysium.</b><span className="hide-sm"> Borrow USDC against HYPE, ETH, tokenized stocks and Elysium tokens.</span></span>
+        <span><b>Kinlend is live on Elysium.</b><span className="hide-sm"> Borrow USDC against HYPE, kHYPE, ETH and Elysium tokens.</span></span>
         {ready && <Link to="/stats" className="banner-tvl">TVL <b className="num">{tvl < 1e5 ? fmtUsd(tvl) : fmtCompactUsd(tvl)}</b></Link>}
       </div>
       <header className="header">

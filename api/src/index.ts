@@ -46,6 +46,8 @@ const MARKETS: Mkt[] = [
   { key: 'EQSPCX', collateral: '0x8264c91CedFE6CC078116083d5a3e198c16B1898', oracle: '0x3f6ef3Ae920AA71119E6dB5c2b8B108a84b8F9Cd', lltv: 385000000000000000n, decimals: 8 },
   { key: 'EQTSLA', collateral: '0x7559191F12413d122493Fe43dE6d0B4544C6579F', oracle: '0x82E5B8DdDD858Ae8316A4b29220cfA35B3D5CC43', lltv: 385000000000000000n, decimals: 8 },
   { key: 'UNSEEN', collateral: '0x6d1523348ad84210eE51d08676618fF5DD2B2819', oracle: '0x679ad3146CfB5cd5F0047D59125888F88299F188', lltv: 385000000000000000n, decimals: 18 },
+  { key: 'BLOB', collateral: '0x547A2a9C5AF6E4372EAD794e80EaF3F42dbBaaaC', oracle: '0xC3F72CeC095528D365e69453352fBc6C74f424DD', lltv: 385000000000000000n, decimals: 18 },
+  { key: 'ICE', collateral: '0x49c08C6Bb912f512A467a2973FB93Cb2c91436dE', oracle: '0x96CF5C052553e5e0A52CC881FC56a2ceE6d16fa9', lltv: 385000000000000000n, decimals: 18 },
 ]
 const params = (m: Mkt) => ({ loanToken: USDC, collateralToken: m.collateral, oracle: m.oracle, irm: IRM, lltv: m.lltv })
 const marketId = (m: Mkt) =>
@@ -595,11 +597,33 @@ async function mcp(req: Request, env: Env) {
   return json(res, 200, 0)
 }
 
+const OPS_WALLET = '0xbac9f3f4231ee60699c80807375e8adfa043b465'
+const OPS_RE = /oracle|push|feed|step too large|fatal|not running/i
+async function opsAlerts(env: Env) {
+  if (!env.TG_TOKEN) return
+  const st = await tgLoad(env)
+  const chats = Object.entries(st.chats).filter(([, c]) => c.addrs.includes(OPS_WALLET)).map(([id]) => id)
+  if (!chats.length) return
+  const bot = (await fetch('https://bot.kinlend.org/').then((r) => r.json()).catch(() => null)) as { lastRun?: string; errors?: string[]; fatal?: { error?: string } | null } | null
+  const errs = [...(bot?.errors ?? []), ...(bot?.fatal?.error ? [`fatal: ${bot.fatal.error}`] : [])].filter((e) => OPS_RE.test(e))
+  if (!bot || !bot.lastRun || Date.now() - Date.parse(bot.lastRun) > 10 * 60_000) errs.push('liquidation bot not running for 10+ minutes')
+  const sent = ((await env.STATE.get('ops:sent', 'json')) as Record<string, number> | null) ?? {}
+  const now = Date.now()
+  const fresh = errs.filter((e) => !sent[e.slice(0, 80)] || now - sent[e.slice(0, 80)] > 6 * 3600_000)
+  if (!fresh.length) return
+  for (const e of fresh) sent[e.slice(0, 80)] = now
+  for (const k of Object.keys(sent)) if (now - sent[k] > 86_400_000) delete sent[k]
+  await env.STATE.put('ops:sent', JSON.stringify(sent))
+  const text = `🛠 <b>Kinlend ops alert</b>\n\n${fresh.map((e) => `• ${e.slice(0, 200).replace(/</g, '&lt;')}`).join('\n')}\n\nhttps://bot.kinlend.org`
+  for (const c of chats) await tgSend(env, c, text)
+}
+
 export default {
   async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(index(env).catch((e) => console.error('index failed', e)))
     ctx.waitUntil(snapshotCharts(env).catch((e) => console.error('charts failed', e)))
     ctx.waitUntil(tgAlerts(env).catch((e) => console.error('tg failed', e)))
+    ctx.waitUntil(opsAlerts(env).catch((e) => console.error('ops failed', e)))
   },
   async fetch(req: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(req.url)

@@ -4,6 +4,7 @@ import { privateKeyToAccount } from 'viem/accounts'
 interface Env {
   STATE: KVNamespace
   BOT_KEY: Hex
+  PUSH_KEY?: Hex
   LIQUIDATOR: Address
   RPC?: string
 }
@@ -59,6 +60,8 @@ const MARKETS: Mkt[] = [
   { key: 'EQSPCX', collateral: EQSPCX, oracle: '0x3f6ef3Ae920AA71119E6dB5c2b8B108a84b8F9Cd', lltv: 385000000000000000n, path: [], hops: [v4Hop(EQSPCX, USDC, 0x800000, 50, '0xf14aE20E9A018E5b4b2A549902b2992c3c2c7de3')] },
   { key: 'EQTSLA', collateral: EQTSLA, oracle: '0x82E5B8DdDD858Ae8316A4b29220cfA35B3D5CC43', lltv: 385000000000000000n, path: [], hops: [v4Hop(ZERO, EQTSLA, 3000, 60, ZERO), encodeAbiParameters(HOP, [2, '0x']), encodeAbiParameters(HOP, [0, encodeAbiParameters([{ type: 'address' }], [AERO_USDC_WHYPE])])] },
   { key: 'UNSEEN', collateral: '0x6d1523348ad84210eE51d08676618fF5DD2B2819', oracle: '0x679ad3146CfB5cd5F0047D59125888F88299F188', lltv: 385000000000000000n, path: ['0x69c6e1Ab4d3B4A6D7810C6c383e429570B7147c0', AERO_USDC_WHYPE] },
+  { key: 'BLOB', collateral: '0x547A2a9C5AF6E4372EAD794e80EaF3F42dbBaaaC', oracle: '0xC3F72CeC095528D365e69453352fBc6C74f424DD', lltv: 385000000000000000n, path: ['0x87F04c2b3be96082A868A09A9D63491a26b38F94', AERO_USDC_WHYPE] },
+  { key: 'ICE', collateral: '0x49c08C6Bb912f512A467a2973FB93Cb2c91436dE', oracle: '0x96CF5C052553e5e0A52CC881FC56a2ceE6d16fa9', lltv: 385000000000000000n, path: ['0x779491Fc569c408c4bbB65390D1b873419D3918b', AERO_USDC_WHYPE] },
 ]
 
 const params = (m: Mkt) => ({ loanToken: USDC, collateralToken: m.collateral, oracle: m.oracle, irm: IRM, lltv: m.lltv })
@@ -107,7 +110,7 @@ async function pushPrices(env: Env, pc: ReturnType<typeof createPublicClient>, t
   }))
   if (!assets.length) return
   try {
-    const account = privateKeyToAccount(env.BOT_KEY)
+    const account = privateKeyToAccount(env.PUSH_KEY ?? env.BOT_KEY)
     const { request } = await pc.simulateContract({ account, address: PRICE_HUB, abi: hubAbi, functionName: 'push', args: [assets, px] })
     const hash = await createWalletClient({ account, chain, transport }).writeContract(request)
     await pc.waitForTransactionReceipt({ hash, timeout: 30_000 })

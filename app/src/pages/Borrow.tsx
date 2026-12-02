@@ -19,7 +19,7 @@ export function Borrow() {
           <h1 className="serif">Borrow against what you hold</h1>
           <p className="lead">Post HYPE, kHYPE or Elysium tokens and draw USDC. Every market is isolated, with parameters published onchain.</p>
         </div>
-        <Link to="/docs#risk" className="btn btn-ghost">Risk framework</Link>
+        <Link to="/docs/risk" className="btn btn-ghost">Risk framework</Link>
       </div>
       <StatBar items={[['Market size', fmtUsd(size)], ['Open interest', fmtUsd(oi)], ['Lowest borrow APR', fmtPct(low)], ['Peak utilisation', fmtPct(peak, 1)]]} />
       <h2 className="serif h2">Markets</h2>

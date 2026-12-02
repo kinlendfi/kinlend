@@ -2,7 +2,7 @@ name = "kinlend-liquidator"
 main = "src/index.ts"
 compatibility_date = "2024-11-27"
 compatibility_flags = ["nodejs_compat"]
-workers_dev = true
+workers_dev = false
 routes = [{ pattern = "bot.kinlend.org", custom_domain = true }]
 
 [triggers]

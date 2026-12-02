@@ -32,6 +32,8 @@ export const TOKENS = {
   EQSPCX: { symbol: 'EQSPCX', name: 'EQX Tokenized SpaceX', address: '0x8264c91CedFE6CC078116083d5a3e198c16B1898', decimals: 8, color: '#111111', kind: 'Stocks' },
   EQTSLA: { symbol: 'EQTSLA', name: 'EQX Tokenized Tesla', address: '0x7559191F12413d122493Fe43dE6d0B4544C6579F', decimals: 8, color: '#CC0000', kind: 'Stocks' },
   UNSEEN: { symbol: 'UNSEEN', name: 'unseen', address: '0x6d1523348ad84210eE51d08676618fF5DD2B2819', decimals: 18, color: '#374151', kind: 'Memecoin' },
+  BLOB: { symbol: 'BLOB', name: 'Blob', address: '0x547A2a9C5AF6E4372EAD794e80EaF3F42dbBaaaC', decimals: 18, color: '#3B82F6', kind: 'Memecoin' },
+  ICE: { symbol: 'ICE', name: 'Iceberg', address: '0x49c08C6Bb912f512A467a2973FB93Cb2c91436dE', decimals: 18, color: '#7DD3FC', kind: 'Memecoin' },
 } satisfies Record<string, Token>
 
 export type TokenKey = keyof typeof TOKENS
@@ -77,6 +79,8 @@ export const MARKETS: MarketConfig[] = [
   { key: 'eqspcx', collateral: 'EQSPCX', loan: 'USDC', lltv: 385000000000000000n, oracle: o('eqspcx'), oracleLabel: 'Chainlink SPCX/USD · pushed by Kinlend relayer', blurb: 'Borrow USDC against tokenized SpaceX stock (EQX). Priced from Chainlink by a Kinlend relayer, with a conservative LLTV and a small vault cap. Prices move only in US market hours.' },
   { key: 'eqtsla', collateral: 'EQTSLA', loan: 'USDC', lltv: 385000000000000000n, oracle: o('eqtsla'), oracleLabel: 'Chainlink TSLA/USD · pushed by Kinlend relayer', blurb: 'Borrow USDC against tokenized Tesla stock (EQX). Priced from Chainlink by a Kinlend relayer, with a conservative LLTV and a small vault cap. Prices move only in US market hours.' },
   { key: 'unseen', collateral: 'UNSEEN', loan: 'USDC', lltv: 385000000000000000n, oracle: o('unseen'), oracleLabel: 'TWAP 30m · UNSEEN/WHYPE (Ramses) → USDC', blurb: 'Borrow USDC against UNSEEN. Long-tail market with a conservative LLTV and a 10k USDC vault cap.' },
+  { key: 'blob', collateral: 'BLOB', loan: 'USDC', lltv: 385000000000000000n, oracle: o('blob'), oracleLabel: 'TWAP 30m · BLOB/WHYPE (Ramses) → USDC', blurb: 'Borrow USDC against BLOB. Long-tail market with a conservative LLTV and a 10k USDC vault cap.' },
+  { key: 'ice', collateral: 'ICE', loan: 'USDC', lltv: 385000000000000000n, oracle: o('ice'), oracleLabel: 'TWAP 30m · ICE/WHYPE (Ramses) → USDC', blurb: 'Borrow USDC against ICE (Iceberg). Thin liquidity, so it has a conservative LLTV and a small 2k USDC vault cap.' },
 ]
 
 export const SOCIAL = { x: 'https://x.com/Kinlendfinance', xHandle: '@Kinlendfinance', github: 'https://github.com/kinlendfi' }
@@ -87,5 +91,5 @@ export const REF_KEY = 'kinlend_ref'
 
 export const VAULTS = [
   { address: DEPLOY.vault, tag: 'Flagship', blurb: 'Conservative. Allocated to WHYPE, kHYPE, KNTQ and MONTRA markets.' },
-  { address: DEPLOY.vaultFrontier ?? '', tag: 'Higher yield', blurb: 'Long-tail Elysium collateral: MONTRA, LiquidV, UNSEEN, UETH and tokenized stocks (NVDA, SPCX, TSLA). Higher rates, higher risk.' },
+  { address: DEPLOY.vaultFrontier ?? '', tag: 'Higher yield', blurb: 'Long-tail Elysium collateral: MONTRA, LiquidV, UNSEEN, BLOB, ICE and UETH. Tokenized stocks coming soon. Higher rates, higher risk.' },
 ].filter((v) => v.address)
